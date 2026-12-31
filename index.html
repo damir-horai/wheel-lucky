@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Колесо фортуни</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: #e8efff;
+      padding: 30px;
+      margin: 0;
+      min-height: 100vh;
+      color: #24356f;
+    }
+
+    h1 { margin-top: 20px; }
+
+    #wheel {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      border: 6px solid #333;
+      margin: 30px auto;
+      position: relative;
+      background: conic-gradient(
+        #ff7676 0deg 90deg,
+        #ffd166 90deg 180deg,
+        #70d6ff 180deg 270deg,
+        #a0e7a0 270deg 360deg
+      );
+      transition: transform 4s ease-out;
+      box-shadow: 0 8px 20px rgba(30, 45, 90, 0.18);
+    }
+
+    .prize {
+      position: absolute;
+      font-size: 35px;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Червоний сектор */
+    .prize:nth-child(1) { top: 30%; left: 70%; }
+    /* Жовтий сектор */
+    .prize:nth-child(2) { top: 70%; left: 70%; }
+    /* Блакитний сектор */
+    .prize:nth-child(3) { top: 70%; left: 30%; }
+    /* Зелений сектор */
+    .prize:nth-child(4) { top: 30%; left: 30%; }
+
+    #pointer {
+      font-size: 35px;
+      margin-bottom: -35px;
+      position: relative;
+      z-index: 1;
+      color: #24356f;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+      background: #536dfe;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(83, 109, 254, 0.25);
+    }
+
+    button:hover:not(:disabled) { background: #4058e8; }
+    button:disabled {
+      background: #9fa8da;
+      cursor: not-allowed;
+    }
+
+    #result {
+      font-size: 25px;
+      color: #354b9b;
+      min-height: 60px;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 360px) {
+      body { padding: 18px 10px; }
+      #wheel { width: 230px; height: 230px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎡 Колесо фортуни</h1>
+
+  <div id="pointer" aria-hidden="true">▼</div>
+
+  <div id="wheel" aria-label="Колесо з чотирма призами">
+    <div class="prize">🎮</div>
+    <div class="prize">🍕</div>
+    <div class="prize">🎧</div>
+    <div class="prize">📱</div>
+  </div>
+
+  <button id="spinButton" type="button" onclick="spin()">Крутити колесо!</button>
+
+  <h2 id="result" aria-live="polite">Твій приз чекає!</h2>
+
+  <script>
+    const prizes = [
+      "Ігрова приставка 🎮",
+      "Піца 🍕",
+      "Навушники 🎧",
+      "Смартфон 📱"
+    ];
+
+    // Кути для розміщення відповідного сектора під стрілкою.
+    const angles = [315, 225, 135, 45];
+
+    let rotation = 0;
+    let spinning = false;
+
+    function spin() {
+      if (spinning) return;
+
+      spinning = true;
+
+      const random = Math.floor(Math.random() * prizes.length);
+      const wheel = document.getElementById("wheel");
+      const button = document.getElementById("spinButton");
+      const result = document.getElementById("result");
+
+      button.disabled = true;
+      result.textContent = "Колесо обертається...";
+
+      const current = rotation % 360;
+      const extra = (angles[random] - current + 360) % 360;
+
+      rotation += 3600 + extra;
+      wheel.style.transform = "rotate(" + rotation + "deg)";
+
+      setTimeout(function () {
+        result.textContent = "Ти виграв: " + prizes[random] + "! 🎉";
+        button.disabled = false;
+        spinning = false;
+      }, 4100);
+    }
+  </script>
+</body>
+</html>
